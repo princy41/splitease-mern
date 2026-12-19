@@ -110,7 +110,7 @@ exports.updateExpense = async (req, res, next) => {
     }
 
     // Validate amount > 0
-    if (amount === undefined || Number(amount) <= 0) {
+    if (amount === undefined || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
       res.status(400);
       throw new Error('Amount must be greater than 0');
     }
@@ -127,19 +127,9 @@ exports.updateExpense = async (req, res, next) => {
       throw new Error('Select at least one member to split with');
     }
 
-    // Validate the expense exists within the group
-    const expense = await Expense.findOne({
-      _id: req.params.expenseId,
-      groupId: group._id,
-    });
-    if (!expense) {
-      res.status(404);
-      throw new Error('Expense not found');
-    }
-
-    // Update the expense (runValidators validates the update against the schema)
+    // Update the expense within its group; runValidators validates the update against the schema
     const updated = await Expense.findOneAndUpdate(
-      { _id: expense._id, groupId: group._id },
+      { _id: req.params.expenseId, groupId: group._id },
       { $set: { description, amount: Number(amount), paidBy, splitBetween } },
       { new: true, runValidators: true }
     );

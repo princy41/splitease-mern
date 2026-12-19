@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Receipt,
   AlertCircle,
+  Pencil,
 } from 'lucide-react';
 import {
   getGroups,
@@ -15,6 +16,7 @@ import {
   deleteGroup,
   getGroupDetails,
   addExpense,
+  updateExpense,
   deleteExpense,
 } from './services/api';
 
@@ -34,6 +36,9 @@ function App() {
   const [amount, setAmount] = useState('');
   const [paidBy, setPaidBy] = useState('');
   const [splitBetween, setSplitBetween] = useState([]);
+  
+  // Add edit form state
+  const [editingExpenseId, setEditingExpenseId] = useState(null);
 
   const loadGroups = async () => {
     try {
@@ -164,19 +169,39 @@ function App() {
       setError('Fill description, a positive amount, and select at least 1 member.');
       return;
     }
-
-    try {
-      await addExpense(selectedGroupId, {
-        description,
-        amount: Number(amount),
-        paidBy,
-        splitBetween,
-      });
-      setDescription('');
-      setAmount('');
-      await loadGroupDetails(selectedGroupId);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Failed to add expense');
+    if (editingExpenseId) {
+      // Update existing expense
+      try {
+        await updateExpense(selectedGroupId, editingExpenseId, {
+          description,
+          amount: Number(amount),
+          paidBy,
+          splitBetween,
+        });
+        setEditingExpenseId(null);
+        setDescription('');
+        setAmount('');
+        setPaidBy('');
+        setSplitBetween([]);
+        await loadGroupDetails(selectedGroupId);
+      } catch (err) {
+        setError(err.response?.data?.message || 'Failed to update expense');
+      }
+    } else {
+      // Add new expense
+      try {
+        await addExpense(selectedGroupId, {
+          description,
+          amount: Number(amount),
+          paidBy,
+          splitBetween,
+        });
+        setDescription('');
+        setAmount('');
+        await loadGroupDetails(selectedGroupId);
+      } catch (err) {
+        setError(err.response?.data?.message || 'Failed to add expense');
+      }
     }
   };
 
@@ -187,6 +212,23 @@ function App() {
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to delete expense');
     }
+  };
+
+  const startEditExpense = (expense) => {
+    // Pre-fill the Add Expense form with the expense's current values
+    setEditingExpenseId(expense._id);
+    setDescription(expense.description);
+    setAmount(String(expense.amount));
+    setPaidBy(expense.paidBy || '');
+    setSplitBetween([...expense.splitBetween]);
+  };
+
+  const cancelEdit = () => {
+    setEditingExpenseId(null);
+    setDescription('');
+    setAmount('');
+    setPaidBy('');
+    setSplitBetween([]);
   };
 
   return (
@@ -496,6 +538,13 @@ function App() {
                               title="Delete expense"
                             >
                               <Trash2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => startEditExpense(exp)}
+                              className="text-indigo-600 hover:text-indigo-800 p-1 rounded"
+                              title="Edit expense"
+                            >
+                              <Pencil className="w-4 h-4" />
                             </button>
                           </div>
                         </li>
