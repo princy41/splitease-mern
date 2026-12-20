@@ -135,7 +135,7 @@ MongoDB Atlas connection string (or local MongoDB instance)
     Dashboard Overview & Member Net Balances
     Smart Settle-Up (Minimal Transactions)
     Expense History
-    Demo Video: https://drive.google.com/file/d/1nHF-CoW7PG-kwzpVEEagLJCgU8eCyXpZ/view?usp=sharing
+    Demo Video: https://drive.google.com/file/d/1gud_vZWbXWV8A5VZ1yC3Rqbtw1jzbOAu/view?usp=sharing
 
 7. AI Development Experience (Code0)
     
