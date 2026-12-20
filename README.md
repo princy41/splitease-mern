@@ -118,6 +118,7 @@ MongoDB Atlas connection string (or local MongoDB instance)
     Login / Sign Up Page (with Live Password Checklist)
     ## <a href="#6-screenshots--demo">6. Screenshots & Demo</a>
 
+  
     ### Login / Sign Up Page (with Live Password Checklist)
     ![Auth Page](./screenshots/auth-page.png)
 
