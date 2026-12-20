@@ -113,6 +113,7 @@ MongoDB Atlas connection string (or local MongoDB instance)
     cd frontend
     npm run dev
     Open http://localhost:5173 in your browser.
+```
 
 6. Screenshots & Demo
     Login / Sign Up Page (with Live Password Checklist)
